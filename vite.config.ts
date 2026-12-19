@@ -2,6 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
+import { LOCALES } from "./src/i18n/locale.ts";
 import { indexableRoutes, organisationJsonLd, type RouteMeta, routeMeta, SITE_NAME } from "./src/site/routes.ts";
 
 /**
@@ -47,12 +48,15 @@ function scriptSafeJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
+const OG_LOCALE = { en: "en_GB", de: "de_AT" } as const;
+
 export function withSeoHead(indexHtml: string, meta: RouteMeta, siteUrl: string): string {
-  const canonical = `${siteUrl}${meta.path === "/" ? "/" : meta.path}`;
+  const canonical = `${siteUrl}${meta.path}`;
   const image = `${siteUrl}/logo.png`;
   const cleaned = indexHtml
+    .replace(/<html lang="[^"]*"/i, `<html lang="${meta.locale}"`)
     .replace(/<title>[\s\S]*?<\/title>/gi, "")
-    .replace(/<link[^>]+rel=["']canonical["'][^>]*>/gi, "")
+    .replace(/<link[^>]+rel=["'](canonical|alternate)["'][^>]*>/gi, "")
     .replace(/<meta[^>]+name=["'](description|robots|twitter:[^"']+)["'][^>]*>/gi, "")
     .replace(/<meta[^>]+property=["']og:[^"']+["'][^>]*>/gi, "")
     .replace(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, "");
@@ -61,6 +65,10 @@ export function withSeoHead(indexHtml: string, meta: RouteMeta, siteUrl: string)
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
     `<meta name="robots" content="${meta.robots}" />`,
+    ...meta.alternates.map(
+      (a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${escapeHtml(`${siteUrl}${a.path}`)}" />`,
+    ),
+    `<meta property="og:locale" content="${OG_LOCALE[meta.locale]}" />`,
     `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
@@ -75,9 +83,17 @@ export function withSeoHead(indexHtml: string, meta: RouteMeta, siteUrl: string)
   return cleaned.replace("</head>", `${tags}\n  </head>`);
 }
 
-export function buildSitemapXml(siteUrl: string, paths: string[]): string {
-  const urls = paths.map((p) => `  <url>\n    <loc>${siteUrl}${p}</loc>\n  </url>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+/** Sitemap with one entry per page and language; each entry lists its language versions (hreflang). */
+export function buildSitemapXml(siteUrl: string, pages: RouteMeta[]): string {
+  const urls = pages
+    .map((page) => {
+      const links = page.alternates
+        .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${siteUrl}${a.path}" />`)
+        .join("\n");
+      return `  <url>\n    <loc>${siteUrl}${page.path}</loc>\n${links}\n  </url>`;
+    })
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 
 /** Serves index.html for SPA paths in dev, like GitHub Pages does with 404.html. */
@@ -113,17 +129,15 @@ function prerenderRoutes(): Plugin {
         copyFileSync(templatePath, resolve(dir, "404.html"));
         return;
       }
-      const routes = indexableRoutes();
-      for (const route of routes) {
-        const meta = routeMeta(route);
+      const pages = indexableRoutes().flatMap((route) => LOCALES.map((locale) => routeMeta(route, locale)));
+      for (const meta of pages) {
         const out = meta.path === "/" ? templatePath : resolve(dir, meta.path.replace(/^\/+/, ""), "index.html");
         mkdirSync(resolve(out, ".."), { recursive: true });
         writeFileSync(out, withSeoHead(template, meta, siteUrl), "utf8");
       }
       const notFound = routeMeta({ kind: "not-found", path: "/404" });
       writeFileSync(resolve(dir, "404.html"), withSeoHead(template, notFound, siteUrl), "utf8");
-      const paths = routes.map((r) => routeMeta(r).path);
-      writeFileSync(resolve(dir, "sitemap.xml"), buildSitemapXml(siteUrl, paths), "utf8");
+      writeFileSync(resolve(dir, "sitemap.xml"), buildSitemapXml(siteUrl, pages), "utf8");
       writeFileSync(resolve(dir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
     },
   };

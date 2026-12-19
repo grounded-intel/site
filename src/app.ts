@@ -16,14 +16,31 @@ import "./pages/gi-contact.ts";
 import "./pages/gi-home.ts";
 import "./pages/gi-legal.ts";
 import "./pages/gi-not-found.ts";
-import { initLocale, LocaleController } from "./i18n/locale.ts";
+import { getLocale, initLocale, LocaleController, preferredLocale, setLocale } from "./i18n/locale.ts";
 import { ui } from "./i18n/ui.ts";
 import type { AppRoute } from "./site/routes.ts";
-import { APP_NAVIGATE_EVENT, pathToRoute } from "./utils/router.ts";
+import { APP_NAVIGATE_EVENT, hrefFor, localeFromPathname, pathToRoute } from "./utils/router.ts";
 import { applySeo } from "./utils/seo.ts";
 
-initLocale();
+initLocale(localeFromPathname(window.location.pathname));
+redirectToPreferredLocale();
 initAnalytics();
+
+/**
+ * First page of a visit: if the visitor prefers the other language (stored choice or browser language),
+ * show the same page in that language. Crawlers have no stored choice and send English, so they stay.
+ */
+function redirectToPreferredLocale(): void {
+  const preferred = preferredLocale();
+  const route = pathToRoute(window.location.pathname);
+  if (preferred === getLocale() || route.kind === "not-found") return;
+  history.replaceState(
+    null,
+    "",
+    hrefFor(route, window.location.hash.slice(1) || undefined, preferred) + window.location.search,
+  );
+  initLocale(preferred);
+}
 
 @customElement("gi-app")
 export class GiApp extends LitElement {
@@ -66,7 +83,9 @@ export class GiApp extends LitElement {
 
   private syncRouteFromPath = () => {
     const next = pathToRoute(window.location.pathname);
-    applySeo(next, this.i18n.locale);
+    const locale = localeFromPathname(window.location.pathname);
+    if (locale !== getLocale()) setLocale(locale, false);
+    applySeo(next, locale);
     this.route = next;
     if (window.location.hash) this.scrollPending = "hash";
     else if (!this.firstSync) this.scrollPending = "top";

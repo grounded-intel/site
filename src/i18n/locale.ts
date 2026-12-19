@@ -30,10 +30,15 @@ function readStored(): Locale | null {
 
 let current: Locale = DEFAULT_LOCALE;
 
-/** Uses the visitor's explicit choice if there is one, else the browser language. */
-export function initLocale(): Locale {
+/** The visitor's preferred language: the stored choice, else the browser language. */
+export function preferredLocale(): Locale {
   const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-  current = readStored() ?? detectLocale(languages);
+  return readStored() ?? detectLocale(languages);
+}
+
+/** Sets the language of the page that was opened; the address decides it. */
+export function initLocale(fromAddress: Locale): Locale {
+  current = fromAddress;
   document.documentElement.lang = current;
   return current;
 }

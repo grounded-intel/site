@@ -1,10 +1,10 @@
 import { html, LitElement } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { captureNavClicked } from "../analytics/posthog.ts";
-import { LOCALES, type Locale, LocaleController, setLocale } from "../i18n/locale.ts";
+import { LOCALES, type Locale, LocaleController } from "../i18n/locale.ts";
 import { ui } from "../i18n/ui.ts";
 import type { AppRoute } from "../site/routes.ts";
-import { handleInternalNav, hrefFor } from "../utils/router.ts";
+import { handleInternalNav, hrefFor, switchLocale } from "../utils/router.ts";
 import "./gi-logo.ts";
 
 interface NavItem {
@@ -42,7 +42,7 @@ export class GiHeader extends LitElement {
 
   private onLocale(locale: Locale) {
     captureNavClicked(`lang-${locale}`, "header");
-    setLocale(locale);
+    switchLocale(locale);
   }
 
   render() {

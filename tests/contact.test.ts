@@ -26,8 +26,8 @@ function jsonResponse(status: number, body: unknown): Response {
 
 describe("relayConfigFromEnv", () => {
   it("defaults to the FormSubmit endpoint for the office address", () => {
-    expect(relayConfigFromEnv({})).toEqual({ endpoint: DEFAULT_ENDPOINT, accessKey: undefined, simpleRequest: false });
-    expect(DEFAULT_ENDPOINT).toBe("https://formsubmit.co/ajax/office@grounded-intelligence.eu");
+    expect(relayConfigFromEnv({})).toEqual({ endpoint: DEFAULT_ENDPOINT, accessKey: undefined, encoding: "json" });
+    expect(DEFAULT_ENDPOINT).toBe("https://api.web3forms.com/submit");
   });
 
   it("uses the configured endpoint and access key", () => {
@@ -38,13 +38,14 @@ describe("relayConfigFromEnv", () => {
     expect(cfg).toEqual({
       endpoint: "https://api.web3forms.com/submit",
       accessKey: "public-key",
-      simpleRequest: false,
+      encoding: "json",
     });
   });
 
-  it("sends simple requests to a Google Apps Script endpoint", () => {
+  it("sends simple requests to Google Apps Script and FormSubmit", () => {
     const cfg = relayConfigFromEnv({ VITE_CONTACT_ENDPOINT: "https://script.google.com/macros/s/abc/exec" });
-    expect(cfg.simpleRequest).toBe(true);
+    expect(cfg.encoding).toBe("text");
+    expect(relayConfigFromEnv({ VITE_CONTACT_ENDPOINT: "https://formsubmit.co/ajax/x@y.eu" }).encoding).toBe("form");
   });
 });
 
@@ -69,9 +70,9 @@ describe("validateContact", () => {
 describe("buildRelayPayload", () => {
   it("sets subject and reply-to fields for the common relays", () => {
     const payload = buildRelayPayload(valid, { endpoint: DEFAULT_ENDPOINT });
-    expect(payload._subject).toBe("[grounded-intelligence.eu] Systems design & architecture: Ada Lovelace");
-    expect(payload.subject).toBe(payload._subject);
-    expect(payload._replyto).toBe("ada@example.com");
+    expect(payload.subject).toBe("[grounded-intelligence.eu] Systems design & architecture: Ada Lovelace");
+    expect(payload.replyto).toBe("ada@example.com");
+    expect(payload._subject).toBeUndefined();
     expect(payload.replyto).toBe("ada@example.com");
     expect(payload).not.toHaveProperty("access_key");
     expect(payload).not.toHaveProperty("consent");
@@ -105,8 +106,27 @@ describe("submitContact", () => {
 
   it("posts text/plain to Apps Script so the browser sends no preflight", async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { success: true }));
-    await submitContact(valid, { endpoint: "https://script.google.com/x", simpleRequest: true }, fetchMock);
+    await submitContact(valid, { endpoint: "https://script.google.com/x", encoding: "text" }, fetchMock);
     expect(fetchMock.mock.calls[0][1].headers["Content-Type"]).toBe("text/plain;charset=utf-8");
+  });
+
+  it("posts form fields to FormSubmit so the browser sends no preflight", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { success: "true" }));
+    await submitContact(valid, { endpoint: "https://formsubmit.co/ajax/x@y.eu", encoding: "form" }, fetchMock);
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.headers["Content-Type"]).toBe("application/x-www-form-urlencoded;charset=utf-8");
+    const fields = new URLSearchParams(init.body);
+    expect(fields.get("email")).toBe("ada@example.com");
+    expect(fields.get("_replyto")).toBe("ada@example.com");
+  });
+
+  it("gives up when the relay does not answer in time", async () => {
+    const hang = (_url: string, init: RequestInit) =>
+      new Promise<Response>((_resolve, reject) =>
+        init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))),
+      );
+    const result = await submitContact(valid, { ...config, timeoutMs: 20 }, hang as typeof fetch);
+    expect(result).toEqual({ ok: false, error: "The relay did not answer in time." });
   });
 
   it("reports failure on an HTTP error", async () => {

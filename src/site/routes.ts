@@ -14,20 +14,35 @@ export type AppRoute =
   | { kind: "imprint" }
   | { kind: "not-found"; path: string };
 
+export interface Alternate {
+  /** hreflang value: a locale or "x-default". */
+  hreflang: string;
+  path: string;
+}
+
 export interface RouteMeta {
+  locale: Locale;
   title: string;
   description: string;
-  /** Path relative to the site root, with leading slash. */
+  /** Path relative to the site root, with leading slash; pages end with a slash. */
   path: string;
+  /** The same page in every language, for hreflang links. Empty for pages that are not indexed. */
+  alternates: Alternate[];
   robots: "index,follow" | "noindex,follow";
   ogType: "website" | "profile";
 }
 
 export const SITE_NAME = company.name;
 
-/** Parses a path relative to the site base (leading slash) into a route. */
+/** German pages live below /de/; English pages have no prefix. */
+export function splitLocale(path: string): { locale: Locale; path: string } {
+  if (path === "/de" || path.startsWith("/de/")) return { locale: "de", path: path.slice(3) || "/" };
+  return { locale: "en", path };
+}
+
+/** Parses a path relative to the site base (leading slash, with or without /de) into a route. */
 export function parseRoute(path: string): AppRoute {
-  const parts = path.split("/").filter(Boolean);
+  const parts = splitLocale(path).path.split("/").filter(Boolean);
   if (parts.length === 0) return { kind: "home" };
   const [first] = parts;
   if (parts.length === 1) {
@@ -39,16 +54,14 @@ export function parseRoute(path: string): AppRoute {
   return { kind: "not-found", path };
 }
 
-/** Path of a route relative to the site base (leading slash, no trailing slash). */
-export function routePath(route: AppRoute): string {
-  switch (route.kind) {
-    case "home":
-      return "/";
-    case "not-found":
-      return route.path;
-    default:
-      return `/${route.kind}`;
-  }
+/**
+ * Path of a route relative to the site base. Pages end with a slash, because GitHub Pages serves
+ * them as folder/index.html and redirects the address without the slash.
+ */
+export function routePath(route: AppRoute, locale: Locale = "en"): string {
+  if (route.kind === "not-found") return route.path;
+  const prefix = locale === "de" ? "/de" : "";
+  return route.kind === "home" ? `${prefix}/` : `${prefix}/${route.kind}/`;
 }
 
 /** Every route that has a page. Used for the sitemap and the prerender. */
@@ -95,14 +108,24 @@ function withSiteName(title: string): string {
   return `${title} | ${SITE_NAME}`;
 }
 
-/** Metadata for a route. The prerendered HTML uses English; the app switches it to the visitor's language. */
+/** Metadata for a route in one language. */
 export function routeMeta(route: AppRoute, locale: Locale = "en"): RouteMeta {
   const t = text[locale];
-  const path = routePath(route);
+  const path = routePath(route, locale);
+  const alternates: Alternate[] =
+    route.kind === "not-found"
+      ? []
+      : [
+          { hreflang: "en", path: routePath(route, "en") },
+          { hreflang: "de", path: routePath(route, "de") },
+          { hreflang: "x-default", path: routePath(route, "en") },
+        ];
   const page = (title: string, description: string, ogType: RouteMeta["ogType"] = "website"): RouteMeta => ({
+    locale,
     title: withSiteName(title),
     description,
     path,
+    alternates,
     robots: "index,follow",
     ogType,
   });

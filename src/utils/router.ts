@@ -1,4 +1,5 @@
-import { type AppRoute, parseRoute, routePath } from "../site/routes.ts";
+import { getLocale, type Locale, setLocale } from "../i18n/locale.ts";
+import { type AppRoute, parseRoute, routePath, splitLocale } from "../site/routes.ts";
 
 /** Vite base, e.g. "/" or "/repo/" */
 export const base = import.meta.env.BASE_URL;
@@ -24,10 +25,24 @@ export function pathToRoute(pathname: string): AppRoute {
   return parseRoute(pathnameWithinBase(pathname));
 }
 
-/** Absolute href (with base) for a route, optionally with a section anchor. */
-export function hrefFor(route: AppRoute, hash?: string): string {
-  const path = routePath(route).replace(/^\//, "");
+/** Language of a page address: /de/… is German, everything else English. */
+export function localeFromPathname(pathname: string): Locale {
+  return splitLocale(pathnameWithinBase(pathname)).locale;
+}
+
+/** Absolute href (with base) for a route in the current (or given) language, optionally with an anchor. */
+export function hrefFor(route: AppRoute, hash?: string, locale: Locale = getLocale()): string {
+  const path = routePath(route, locale).replace(/^\//, "");
   return `${base}${path}${hash ? `#${hash}` : ""}`;
+}
+
+/** Language switch: stores the choice and opens the same page in the other language. */
+export function switchLocale(next: Locale): void {
+  const route = pathToRoute(window.location.pathname);
+  setLocale(next);
+  if (route.kind === "not-found") return;
+  history.replaceState(null, "", hrefFor(route, window.location.hash.slice(1) || undefined, next));
+  window.dispatchEvent(new Event(APP_NAVIGATE_EVENT));
 }
 
 /** Client-side navigation (History API); does not fire `popstate`. */

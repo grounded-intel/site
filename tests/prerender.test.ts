@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { routeMeta } from "../src/site/routes.ts";
 import { buildSitemapXml, withSeoHead } from "../vite.config.ts";
 
-const template = `<!doctype html><html><head><title>Old</title><meta name="description" content="old" /></head><body></body></html>`;
+const template = `<!doctype html><html lang="en"><head><title>Old</title><meta name="description" content="old" /></head><body></body></html>`;
 const site = "https://grounded-intelligence.eu";
 
 describe("withSeoHead", () => {
@@ -11,7 +11,7 @@ describe("withSeoHead", () => {
     expect(html).not.toContain("<title>Old</title>");
     expect(html).not.toContain('content="old"');
     expect(html).toContain("<title>About Christoph Spörk | Grounded Intelligence</title>");
-    expect(html).toContain(`<link rel="canonical" href="${site}/about" />`);
+    expect(html).toContain(`<link rel="canonical" href="${site}/about/" />`);
     expect(html).toContain('<meta property="og:image" content="https://grounded-intelligence.eu/logo.png" />');
     expect(html).toMatch(/<script type="application\/ld\+json">\{.*"ProfessionalService".*<\/script>/);
   });
@@ -21,10 +21,22 @@ describe("withSeoHead", () => {
   });
 });
 
+describe("German pages", () => {
+  it("set the language, canonical and hreflang links", () => {
+    const html = withSeoHead(template, routeMeta({ kind: "about" }, "de"), site);
+    expect(html).toContain('<html lang="de">');
+    expect(html).toContain(`<link rel="canonical" href="${site}/de/about/" />`);
+    expect(html).toContain(`<link rel="alternate" hreflang="en" href="${site}/about/" />`);
+    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/about/" />`);
+    expect(html).toContain('<meta property="og:locale" content="de_AT" />');
+  });
+});
+
 describe("buildSitemapXml", () => {
-  it("lists every path under the site URL", () => {
-    const xml = buildSitemapXml(site, ["/", "/about"]);
-    expect(xml).toContain(`<loc>${site}/</loc>`);
-    expect(xml).toContain(`<loc>${site}/about</loc>`);
+  it("lists every page with its language versions", () => {
+    const xml = buildSitemapXml(site, [routeMeta({ kind: "about" }), routeMeta({ kind: "about" }, "de")]);
+    expect(xml).toContain(`<loc>${site}/about/</loc>`);
+    expect(xml).toContain(`<loc>${site}/de/about/</loc>`);
+    expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="de" href="${site}/de/about/" />`);
   });
 });

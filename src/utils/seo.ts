@@ -26,10 +26,23 @@ function upsertCanonical(href: string): void {
   el.setAttribute("href", href);
 }
 
-/** Updates title, description, canonical and social tags after a client-side navigation. */
+function replaceAlternates(alternates: { hreflang: string; href: string }[]): void {
+  for (const el of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) el.remove();
+  for (const a of alternates) {
+    const el = document.createElement("link");
+    el.rel = "alternate";
+    el.hreflang = a.hreflang;
+    el.href = a.href;
+    document.head.appendChild(el);
+  }
+}
+
+/** Updates title, description, canonical, language links and social tags after a client-side navigation. */
 export function applySeo(route: AppRoute, locale: Locale): void {
   const meta = routeMeta(route, locale);
-  const canonicalUrl = absoluteUrl(`${base}${meta.path.replace(/^\//, "")}`);
+  const url = (path: string) => absoluteUrl(`${base}${path.replace(/^\//, "")}`);
+  const canonicalUrl = url(meta.path);
+  replaceAlternates(meta.alternates.map((a) => ({ hreflang: a.hreflang, href: url(a.path) })));
   const imageUrl = absoluteUrl(`${base}logo.png`);
   document.title = meta.title;
   upsertCanonical(canonicalUrl);

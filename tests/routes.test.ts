@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getServices } from "../src/data/services.ts";
 import { LOCALES } from "../src/i18n/locale.ts";
-import { indexableRoutes, organisationJsonLd, parseRoute, routeMeta, routePath } from "../src/site/routes.ts";
+import {
+  indexableRoutes,
+  organisationJsonLd,
+  parseRoute,
+  routeMeta,
+  routePath,
+  splitLocale,
+} from "../src/site/routes.ts";
 import { pathnameWithinBase, pathToRoute } from "../src/utils/router.ts";
 
 describe("parseRoute", () => {
@@ -27,10 +34,23 @@ describe("parseRoute", () => {
     expect(parseRoute("/nope").kind).toBe("not-found");
   });
 
-  it("round-trips every indexable route", () => {
-    for (const route of indexableRoutes()) {
-      expect(parseRoute(routePath(route))).toEqual(route);
+  it("round-trips every indexable route in both languages, with a trailing slash", () => {
+    for (const locale of LOCALES) {
+      for (const route of indexableRoutes()) {
+        const path = routePath(route, locale);
+        expect(path.endsWith("/")).toBe(true);
+        expect(parseRoute(path)).toEqual(route);
+        expect(splitLocale(path).locale).toBe(locale);
+      }
     }
+  });
+
+  it("puts German pages below /de/", () => {
+    expect(routePath({ kind: "home" }, "de")).toBe("/de/");
+    expect(routePath({ kind: "about" }, "de")).toBe("/de/about/");
+    expect(parseRoute("/de")).toEqual({ kind: "home" });
+    expect(parseRoute("/de/imprint/")).toEqual({ kind: "imprint" });
+    expect(parseRoute("/deutsch").kind).toBe("not-found");
   });
 });
 
@@ -58,6 +78,16 @@ describe("routeMeta", () => {
       expect(m.description.length).toBeGreaterThan(20);
       expect(m.description.length).toBeLessThanOrEqual(160);
     }
+  });
+
+  it("links each page to both language versions", () => {
+    const meta = routeMeta({ kind: "about" }, "de");
+    expect(meta.path).toBe("/de/about/");
+    expect(meta.alternates).toEqual([
+      { hreflang: "en", path: "/about/" },
+      { hreflang: "de", path: "/de/about/" },
+      { hreflang: "x-default", path: "/about/" },
+    ]);
   });
 
   it("marks unknown pages as noindex", () => {

@@ -17,19 +17,27 @@ export interface ContactInput {
 export type ContactErrorCode = "required" | "invalid" | "tooShort" | "tooLong";
 export type ContactErrors = Partial<Record<keyof ContactInput, ContactErrorCode>>;
 
+/**
+ * How the body is sent. "form" and "text" are "simple" CORS requests: the browser sends them
+ * without a preflight (OPTIONS) request first.
+ * - form: URL-encoded fields. For FormSubmit, whose preflight answer can take many seconds.
+ * - text: JSON as text/plain. For Google Apps Script, which cannot answer preflight requests.
+ * - json: JSON as application/json. For Web3Forms, Formspree and others.
+ */
+export type RelayEncoding = "json" | "text" | "form";
+
 export interface RelayConfig {
   endpoint: string;
   accessKey?: string;
-  /**
-   * Send the JSON as text/plain. This is a "simple" CORS request without a preflight, which
-   * Google Apps Script web apps need because they cannot answer OPTIONS requests.
-   */
-  simpleRequest?: boolean;
+  encoding?: RelayEncoding;
+  /** Give up after this time, so the button never stays at "Sending…". Default 45 s. */
+  timeoutMs?: number;
 }
 
 export type SubmitResult = { ok: true; spam?: boolean } | { ok: false; error: string };
 
-export const DEFAULT_ENDPOINT = `https://formsubmit.co/ajax/${company.email}`;
+/** Web3Forms: free, sends to the address the access key was created for (office@). */
+export const DEFAULT_ENDPOINT = "https://api.web3forms.com/submit";
 export const MESSAGE_MIN = 20;
 export const MESSAGE_MAX = 5000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -43,16 +51,32 @@ export function relayConfigFromEnv(env: Pick<ImportMetaEnv, "VITE_CONTACT_ENDPOI
   return {
     endpoint,
     accessKey: env.VITE_CONTACT_ACCESS_KEY?.trim() || undefined,
-    simpleRequest: isAppsScript(endpoint),
+    encoding: encodingFor(endpoint),
   } satisfies RelayConfig;
 }
 
-export function isAppsScript(endpoint: string): boolean {
+export function encodingFor(endpoint: string): RelayEncoding {
+  let host = "";
   try {
-    return new URL(endpoint).hostname === "script.google.com";
+    host = new URL(endpoint).hostname;
   } catch {
-    return false;
+    return "json";
   }
+  if (host === "script.google.com") return "text";
+  if (host === "formsubmit.co") return "form";
+  return "json";
+}
+
+export const DEFAULT_TIMEOUT_MS = 45_000;
+
+const CONTENT_TYPE: Record<RelayEncoding, string> = {
+  json: "application/json",
+  text: "text/plain;charset=utf-8",
+  form: "application/x-www-form-urlencoded;charset=utf-8",
+};
+
+function encodeBody(payload: Record<string, string>, encoding: RelayEncoding): string {
+  return encoding === "form" ? new URLSearchParams(payload).toString() : JSON.stringify(payload);
 }
 
 /** Returns an error code per invalid field. The form maps the codes to text in the visitor's language. */
@@ -77,8 +101,8 @@ export function topicTitle(topic: string): string {
 }
 
 /**
- * Builds the JSON body for the relay. The field names work with FormSubmit (`_subject`, `_replyto`,
- * `_template`), Web3Forms (`access_key`, `subject`, `replyto`, `from_name`) and Formspree (`_replyto`).
+ * Builds the body for the relay. Web3Forms reads `access_key`, `subject`, `replyto` and `from_name`.
+ * FormSubmit gets its own `_` fields instead; every other field appears in the e-mail.
  */
 export function buildRelayPayload(
   input: ContactInput,
@@ -96,14 +120,12 @@ export function buildRelayPayload(
     topic,
     language: locale === "de" ? "Deutsch" : "English",
     message: input.message.trim(),
-    subject,
-    _subject: subject,
-    replyto: email,
-    _replyto: email,
-    from_name: `${company.name} website`,
-    _template: "table",
-    _captcha: "false",
   };
+  if (encodingFor(config.endpoint) === "form") {
+    Object.assign(payload, { _subject: subject, _replyto: email, _template: "table", _captcha: "false" });
+  } else {
+    Object.assign(payload, { subject, replyto: email, from_name: `${company.name} website` });
+  }
   if (config.accessKey) payload.access_key = config.accessKey;
   return payload;
 }
@@ -123,14 +145,15 @@ export async function submitContact(
 ): Promise<SubmitResult> {
   if (input.website.trim()) return { ok: true, spam: true };
   if (Object.keys(validateContact(input)).length > 0) return { ok: false, error: "The form has errors." };
+  const encoding = config.encoding ?? "json";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), config.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   try {
     const res = await fetchImpl(config.endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": config.simpleRequest ? "text/plain;charset=utf-8" : "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(buildRelayPayload(input, config, locale)),
+      headers: { "Content-Type": CONTENT_TYPE[encoding], Accept: "application/json" },
+      body: encodeBody(buildRelayPayload(input, config, locale), encoding),
+      signal: controller.signal,
     });
     let body: unknown = null;
     try {
@@ -143,7 +166,12 @@ export async function submitContact(
     }
     return { ok: true };
   } catch {
-    return { ok: false, error: "The network request failed." };
+    return {
+      ok: false,
+      error: controller.signal.aborted ? "The relay did not answer in time." : "The network request failed.",
+    };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

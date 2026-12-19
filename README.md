@@ -51,9 +51,21 @@ The site shows English or German, based on the browser language (`navigator.lang
 
 ## Contact form
 
-The site is static, so a relay sends the form by e-mail. The recommended relay is our own Google Apps Script web app in `relay/apps-script/Code.gs`: it runs free in the Google account that gets the mail (quota: 100 mails per day), checks the data, drops honeypot submissions, limits messages per hour and sends the message with reply-to set to the visitor.
+The site is static, so a relay sends the form by e-mail. The default relay is [Web3Forms](https://web3forms.com) (free, 250 messages per month). It sends each message to the address its access key was created for, with reply-to set to the visitor.
 
-### Deploy the Apps Script relay
+### Set up Web3Forms
+
+1. On <https://web3forms.com>, enter `office@grounded-intelligence.eu` and create an access key. The key arrives by e-mail. It is public by design: the browser sends it with each message.
+2. In the GitHub repository: Settings → Secrets and variables → Actions → **Secrets** → `CONTACT_ACCESS_KEY` = the key. Run the deploy workflow again.
+3. For local tests, put `VITE_CONTACT_ACCESS_KEY=<key>` in `.env.local` (git ignores it).
+
+Without a key the form cannot send and offers an e-mail link instead.
+
+### Alternative: own Google Apps Script relay
+
+`relay/apps-script/Code.gs` is a relay that runs free in a Google account (quota: 100 mails per day). It checks the data, drops honeypot submissions, limits messages per hour and sends the message with reply-to set to the visitor.
+
+#### Deploy the Apps Script relay
 
 1. Open <https://script.google.com> with the Google account that should get the messages and create a new project, e.g. "grounded-intelligence contact relay".
 2. Replace the content of `Code.gs` with `relay/apps-script/Code.gs`. Save.
@@ -69,7 +81,7 @@ For an Apps Script endpoint the form sends the JSON as `text/plain`. This avoids
 
 ### Other relays
 
-Without `CONTACT_ENDPOINT`, the form uses FormSubmit (free, no account; the first message triggers an activation mail to the office address). Web3Forms or Formspree also work: set `CONTACT_ENDPOINT` and, for Web3Forms, the secret `CONTACT_ACCESS_KEY`.
+FormSubmit (`https://formsubmit.co/ajax/<address>`) and Formspree also work: set the variable `CONTACT_ENDPOINT`. For FormSubmit the form sends URL-encoded fields, which avoids its slow CORS preflight.
 
 Analytics records only the outcome and the topic of a message, never the content.
 
