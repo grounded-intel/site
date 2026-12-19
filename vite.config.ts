@@ -3,7 +3,15 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { LOCALES } from "./src/i18n/locale.ts";
-import { indexableRoutes, organisationJsonLd, type RouteMeta, routeMeta, SITE_NAME } from "./src/site/routes.ts";
+import {
+  indexableRoutes,
+  organisationJsonLd,
+  type RouteMeta,
+  routeMeta,
+  SHARE_IMAGE,
+  SITE_NAME,
+  shareImagePath,
+} from "./src/site/routes.ts";
 
 /**
  * GitHub Pages: project sites are served at /repo-name/; user/org sites and custom domains use /.
@@ -52,7 +60,7 @@ const OG_LOCALE = { en: "en_GB", de: "de_AT" } as const;
 
 export function withSeoHead(indexHtml: string, meta: RouteMeta, siteUrl: string): string {
   const canonical = `${siteUrl}${meta.path}`;
-  const image = `${siteUrl}/logo.png`;
+  const image = `${siteUrl}${shareImagePath(meta.locale)}`;
   const cleaned = indexHtml
     .replace(/<html lang="[^"]*"/i, `<html lang="${meta.locale}"`)
     .replace(/<title>[\s\S]*?<\/title>/gi, "")
@@ -75,7 +83,11 @@ export function withSeoHead(indexHtml: string, meta: RouteMeta, siteUrl: string)
     `<meta property="og:type" content="${meta.ogType}" />`,
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image:width" content="${SHARE_IMAGE.width}" />`,
+    `<meta property="og:image:height" content="${SHARE_IMAGE.height}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
     `<script type="application/ld+json">${scriptSafeJson(organisationJsonLd(siteUrl))}</script>`,
   ]
     .map((t) => `    ${t}`)

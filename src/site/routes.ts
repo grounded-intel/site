@@ -34,6 +34,12 @@ export interface RouteMeta {
 
 export const SITE_NAME = company.name;
 
+/** Share image for link previews (1200×630), one per language. */
+export const SHARE_IMAGE = { width: 1200, height: 630 } as const;
+export function shareImagePath(locale: Locale): string {
+  return `/og/share-${locale}.png`;
+}
+
 /** German pages live below /de/; English pages have no prefix. */
 export function splitLocale(path: string): { locale: Locale; path: string } {
   if (path === "/de" || path.startsWith("/de/")) return { locale: "de", path: path.slice(3) || "/" };

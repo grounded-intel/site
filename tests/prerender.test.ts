@@ -12,7 +12,8 @@ describe("withSeoHead", () => {
     expect(html).not.toContain('content="old"');
     expect(html).toContain("<title>About Christoph Spörk | Grounded Intelligence</title>");
     expect(html).toContain(`<link rel="canonical" href="${site}/about/" />`);
-    expect(html).toContain('<meta property="og:image" content="https://grounded-intelligence.eu/logo.png" />');
+    expect(html).toContain('<meta property="og:image" content="https://grounded-intelligence.eu/og/share-en.png" />');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toMatch(/<script type="application\/ld\+json">\{.*"ProfessionalService".*<\/script>/);
   });
 

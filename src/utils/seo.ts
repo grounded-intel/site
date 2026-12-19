@@ -1,5 +1,5 @@
 import type { Locale } from "../i18n/locale.ts";
-import { type AppRoute, routeMeta, SITE_NAME } from "../site/routes.ts";
+import { type AppRoute, routeMeta, SITE_NAME, shareImagePath } from "../site/routes.ts";
 import { base } from "./router.ts";
 
 function absoluteUrl(path: string): string {
@@ -43,7 +43,7 @@ export function applySeo(route: AppRoute, locale: Locale): void {
   const url = (path: string) => absoluteUrl(`${base}${path.replace(/^\//, "")}`);
   const canonicalUrl = url(meta.path);
   replaceAlternates(meta.alternates.map((a) => ({ hreflang: a.hreflang, href: url(a.path) })));
-  const imageUrl = absoluteUrl(`${base}logo.png`);
+  const imageUrl = absoluteUrl(`${base}${shareImagePath(locale).replace(/^\//, "")}`);
   document.title = meta.title;
   upsertCanonical(canonicalUrl);
   upsertMeta("name", "description", meta.description);
@@ -55,7 +55,7 @@ export function applySeo(route: AppRoute, locale: Locale): void {
   upsertMeta("property", "og:type", meta.ogType);
   upsertMeta("property", "og:url", canonicalUrl);
   upsertMeta("property", "og:image", imageUrl);
-  upsertMeta("name", "twitter:card", "summary");
+  upsertMeta("name", "twitter:card", "summary_large_image");
   upsertMeta("name", "twitter:title", meta.title);
   upsertMeta("name", "twitter:description", meta.description);
   upsertMeta("name", "twitter:image", imageUrl);
