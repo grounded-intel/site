@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GI">
+  <defs>
+    <linearGradient id="gi-grad" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b6fb3"/>
+      <stop offset="0.5" stop-color="#735bb3"/>
+      <stop offset="1" stop-color="#9f5bb3"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="#0b0b14"/>
+  <rect x="1" y="1" width="62" height="62" fill="none" stroke="url(#gi-grad)" stroke-width="2"/>
+  <path d="M34.49 23.51A12 12 0 1 0 38 32H29" fill="none" stroke="url(#gi-grad)" stroke-width="5" stroke-linecap="square"/>
+  <path d="M50 20V44" stroke="url(#gi-grad)" stroke-width="5" stroke-linecap="square"/>
+</svg>

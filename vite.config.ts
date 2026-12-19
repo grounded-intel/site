@@ -1,0 +1,143 @@
+/// <reference types="vitest/config" />
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vite";
+import { indexableRoutes, organisationJsonLd, type RouteMeta, routeMeta, SITE_NAME } from "./src/site/routes.ts";
+
+/**
+ * GitHub Pages: project sites are served at /repo-name/; user/org sites and custom domains use /.
+ * A CNAME file means a custom domain, so the base is "/".
+ */
+function githubPagesBase(): string {
+  if (existsSync(resolve(process.cwd(), "CNAME"))) return "/";
+  const [owner, repo] = (process.env.GITHUB_REPOSITORY ?? "").split("/");
+  if (!owner || !repo || repo.toLowerCase() === `${owner.toLowerCase()}.github.io`) return "/";
+  return `/${repo}/`;
+}
+
+/** Canonical site URL: SITE_URL, then CNAME, then the GitHub Pages URL. */
+export function inferSiteUrl(): string {
+  const explicit = process.env.SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const cnamePath = resolve(process.cwd(), "CNAME");
+  if (existsSync(cnamePath)) {
+    const cname = readFileSync(cnamePath, "utf8")
+      .trim()
+      .replace(/^https?:\/\//i, "")
+      .replace(/\/+$/, "");
+    if (cname) return `https://${cname}`;
+  }
+  const [owner, repo] = (process.env.GITHUB_REPOSITORY ?? "").split("/");
+  if (!owner || !repo) return "";
+  if (repo.toLowerCase() === `${owner.toLowerCase()}.github.io`) return `https://${owner}.github.io`;
+  return `https://${owner}.github.io/${repo}`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** JSON for a <script> element: "<" is escaped so the content cannot close the element. */
+function scriptSafeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+export function withSeoHead(indexHtml: string, meta: RouteMeta, siteUrl: string): string {
+  const canonical = `${siteUrl}${meta.path === "/" ? "/" : meta.path}`;
+  const image = `${siteUrl}/logo.png`;
+  const cleaned = indexHtml
+    .replace(/<title>[\s\S]*?<\/title>/gi, "")
+    .replace(/<link[^>]+rel=["']canonical["'][^>]*>/gi, "")
+    .replace(/<meta[^>]+name=["'](description|robots|twitter:[^"']+)["'][^>]*>/gi, "")
+    .replace(/<meta[^>]+property=["']og:[^"']+["'][^>]*>/gi, "")
+    .replace(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, "");
+  const tags = [
+    `<title>${escapeHtml(meta.title)}</title>`,
+    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    `<meta name="description" content="${escapeHtml(meta.description)}" />`,
+    `<meta name="robots" content="${meta.robots}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
+    `<meta property="og:type" content="${meta.ogType}" />`,
+    `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+    `<meta property="og:image" content="${escapeHtml(image)}" />`,
+    `<meta name="twitter:card" content="summary" />`,
+    `<script type="application/ld+json">${scriptSafeJson(organisationJsonLd(siteUrl))}</script>`,
+  ]
+    .map((t) => `    ${t}`)
+    .join("\n");
+  return cleaned.replace("</head>", `${tags}\n  </head>`);
+}
+
+export function buildSitemapXml(siteUrl: string, paths: string[]): string {
+  const urls = paths.map((p) => `  <url>\n    <loc>${siteUrl}${p}</loc>\n  </url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+/** Serves index.html for SPA paths in dev, like GitHub Pages does with 404.html. */
+function spaDevFallback(): Plugin {
+  return {
+    name: "spa-dev-fallback",
+    configureServer(server) {
+      return () => {
+        server.middlewares.use((req, _res, next) => {
+          const [pathname = "", query] = (req.url ?? "").split("?");
+          if (req.method !== "GET" || pathname === "/" || /\.[a-z0-9]+$/i.test(pathname)) return next();
+          if (/^\/(@|src|node_modules)/.test(pathname)) return next();
+          req.url = `/index.html${query ? `?${query}` : ""}`;
+          next();
+        });
+      };
+    },
+  };
+}
+
+/** Writes one index.html per route with the right head tags, plus 404.html, sitemap.xml and robots.txt. */
+function prerenderRoutes(): Plugin {
+  return {
+    name: "prerender-routes",
+    writeBundle(options) {
+      const dir = options.dir ?? resolve(process.cwd(), "dist");
+      const templatePath = resolve(dir, "index.html");
+      if (!existsSync(templatePath)) return;
+      const template = readFileSync(templatePath, "utf8");
+      const siteUrl = inferSiteUrl();
+      if (!siteUrl) {
+        this.warn("Skipping prerender: SITE_URL, CNAME and GITHUB_REPOSITORY are not set.");
+        copyFileSync(templatePath, resolve(dir, "404.html"));
+        return;
+      }
+      const routes = indexableRoutes();
+      for (const route of routes) {
+        const meta = routeMeta(route);
+        const out = meta.path === "/" ? templatePath : resolve(dir, meta.path.replace(/^\/+/, ""), "index.html");
+        mkdirSync(resolve(out, ".."), { recursive: true });
+        writeFileSync(out, withSeoHead(template, meta, siteUrl), "utf8");
+      }
+      const notFound = routeMeta({ kind: "not-found", path: "/404" });
+      writeFileSync(resolve(dir, "404.html"), withSeoHead(template, notFound, siteUrl), "utf8");
+      const paths = routes.map((r) => routeMeta(r).path);
+      writeFileSync(resolve(dir, "sitemap.xml"), buildSitemapXml(siteUrl, paths), "utf8");
+      writeFileSync(resolve(dir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
+    },
+  };
+}
+
+export default defineConfig({
+  base: githubPagesBase(),
+  build: {
+    outDir: "dist",
+    sourcemap: false,
+  },
+  plugins: [spaDevFallback(), prerenderRoutes()],
+  test: {
+    environment: "happy-dom",
+    include: ["tests/**/*.test.ts"],
+  },
+});
