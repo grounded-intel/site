@@ -154,6 +154,7 @@ export function organisationJsonLd(siteUrl: string): Record<string, unknown> {
     legalName: company.legalForm ? `${company.name} ${company.legalForm}` : company.name,
     url: `${siteUrl}/`,
     logo: `${siteUrl}/logo.png`,
+    sameAs: Object.values(company.profiles),
     email: company.email,
     address: {
       "@type": "PostalAddress",

@@ -95,9 +95,13 @@ describe("routeMeta", () => {
   });
 
   it("builds organisation structured data with the office address", () => {
-    const data = organisationJsonLd("https://grounded-intelligence.eu") as { address: Record<string, string> };
+    const data = organisationJsonLd("https://grounded-intelligence.eu") as {
+      address: Record<string, string>;
+      sameAs: string[];
+    };
     expect(data.address.streetAddress).toBe("Klostermanngasse 9/H3");
     expect(data.address.postalCode).toBe("1230");
+    expect(data.sameAs).toContain("https://www.linkedin.com/company/145621324/");
   });
 });
 

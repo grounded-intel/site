@@ -24,6 +24,11 @@ export const company = {
   trade: "Dienstleistungen in der automatischen Datenverarbeitung und Informationstechnik",
   supervisoryAuthority: "Magistratisches Bezirksamt für den 23. Bezirk",
   chamber: "Wirtschaftskammer Wien, Fachgruppe Unternehmensberatung, Buchhaltung und Informationstechnologie (UBIT)",
+  /** Company profiles. Used in the footer and as sameAs in the structured data. */
+  profiles: {
+    linkedin: "https://www.linkedin.com/company/145621324/",
+  },
+  /** The founder's personal profiles. */
   links: {
     linkedin: "https://www.linkedin.com/in/christoph-sp%C3%B6rk-a030a385/",
     github: "https://github.com/DarwinsBuddy",

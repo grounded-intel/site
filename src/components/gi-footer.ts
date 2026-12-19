@@ -68,7 +68,7 @@ export class GiFooter extends LitElement {
           <div>
             <p class="eyebrow">${t.footer.elsewhere}</p>
             <ul class="site-footer-list">
-              <li><a href=${company.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+              <li><a href=${company.profiles.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
               <li><a href=${company.links.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
             </ul>
           </div>
