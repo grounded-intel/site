@@ -3,12 +3,11 @@ import { customElement, property } from "lit/decorators.js";
 import { company, legalName, postalAddressLines } from "../data/company.ts";
 import { type Locale, LocaleController } from "../i18n/locale.ts";
 import { ui } from "../i18n/ui.ts";
-import { encodingFor, relayConfigFromEnv } from "../utils/contact.ts";
+import { relayConfigFromEnv } from "../utils/contact.ts";
 import { handleInternalNav, hrefFor } from "../utils/router.ts";
 
 function relayHost(): string {
   const { endpoint } = relayConfigFromEnv(import.meta.env);
-  if (encodingFor(endpoint) === "text") return "Google Apps Script (Google)";
   try {
     const host = new URL(endpoint).host;
     if (host === "api.web3forms.com") return "Web3Forms (api.web3forms.com)";

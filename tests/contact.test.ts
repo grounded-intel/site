@@ -42,9 +42,7 @@ describe("relayConfigFromEnv", () => {
     });
   });
 
-  it("sends simple requests to Google Apps Script and FormSubmit", () => {
-    const cfg = relayConfigFromEnv({ VITE_CONTACT_ENDPOINT: "https://script.google.com/macros/s/abc/exec" });
-    expect(cfg.encoding).toBe("text");
+  it("sends simple form requests to FormSubmit", () => {
     expect(relayConfigFromEnv({ VITE_CONTACT_ENDPOINT: "https://formsubmit.co/ajax/x@y.eu" }).encoding).toBe("form");
   });
 });
@@ -102,12 +100,6 @@ describe("submitContact", () => {
     expect(url).toBe(config.endpoint);
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body).email).toBe("ada@example.com");
-  });
-
-  it("posts text/plain to Apps Script so the browser sends no preflight", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { success: true }));
-    await submitContact(valid, { endpoint: "https://script.google.com/x", encoding: "text" }, fetchMock);
-    expect(fetchMock.mock.calls[0][1].headers["Content-Type"]).toBe("text/plain;charset=utf-8");
   });
 
   it("posts form fields to FormSubmit so the browser sends no preflight", async () => {

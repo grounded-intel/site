@@ -61,24 +61,6 @@ The site is static, so a relay sends the form by e-mail. The default relay is [W
 
 Without a key the form cannot send and offers an e-mail link instead.
 
-### Alternative: own Google Apps Script relay
-
-`relay/apps-script/Code.gs` is a relay that runs free in a Google account (quota: 100 mails per day). It checks the data, drops honeypot submissions, limits messages per hour and sends the message with reply-to set to the visitor.
-
-#### Deploy the Apps Script relay
-
-1. Open <https://script.google.com> with the Google account that should get the messages and create a new project, e.g. "grounded-intelligence contact relay".
-2. Replace the content of `Code.gs` with `relay/apps-script/Code.gs`. Save.
-3. Optional: Project settings → Script properties: `RECIPIENT` (default: `office@grounded-intelligence.eu`) and `MAX_PER_HOUR` (default: 20).
-4. Deploy → New deployment → type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and allow the requested permissions (send e-mail as you).
-5. Copy the web app URL (`https://script.google.com/macros/s/…/exec`). Open it in a browser: it must show `{"success":true,"service":"contact-relay"}`.
-6. In the GitHub repository: Settings → Secrets and variables → Actions → **Variables** → `CONTACT_ENDPOINT` = the web app URL. Run the deploy workflow again.
-7. For local tests, put `VITE_CONTACT_ENDPOINT=<url>` in `.env.local` (git ignores it).
-
-After a change to `Code.gs`: Deploy → Manage deployments → edit → Version: **New version**. The URL stays the same.
-
-For an Apps Script endpoint the form sends the JSON as `text/plain`. This avoids a CORS preflight, which Apps Script cannot answer.
-
 ### Other relays
 
 FormSubmit (`https://formsubmit.co/ajax/<address>`) and Formspree also work: set the variable `CONTACT_ENDPOINT`. For FormSubmit the form sends URL-encoded fields, which avoids its slow CORS preflight.

@@ -18,13 +18,12 @@ export type ContactErrorCode = "required" | "invalid" | "tooShort" | "tooLong";
 export type ContactErrors = Partial<Record<keyof ContactInput, ContactErrorCode>>;
 
 /**
- * How the body is sent. "form" and "text" are "simple" CORS requests: the browser sends them
- * without a preflight (OPTIONS) request first.
- * - form: URL-encoded fields. For FormSubmit, whose preflight answer can take many seconds.
- * - text: JSON as text/plain. For Google Apps Script, which cannot answer preflight requests.
+ * How the body is sent.
+ * - form: URL-encoded fields, a "simple" CORS request without a preflight (OPTIONS) request.
+ *   For FormSubmit, whose preflight answer can take many seconds.
  * - json: JSON as application/json. For Web3Forms, Formspree and others.
  */
-export type RelayEncoding = "json" | "text" | "form";
+export type RelayEncoding = "json" | "form";
 
 export interface RelayConfig {
   endpoint: string;
@@ -62,7 +61,6 @@ export function encodingFor(endpoint: string): RelayEncoding {
   } catch {
     return "json";
   }
-  if (host === "script.google.com") return "text";
   if (host === "formsubmit.co") return "form";
   return "json";
 }
@@ -71,7 +69,6 @@ export const DEFAULT_TIMEOUT_MS = 45_000;
 
 const CONTENT_TYPE: Record<RelayEncoding, string> = {
   json: "application/json",
-  text: "text/plain;charset=utf-8",
   form: "application/x-www-form-urlencoded;charset=utf-8",
 };
 
