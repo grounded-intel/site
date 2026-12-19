@@ -26,11 +26,11 @@ export const company = {
   chamber: "Wirtschaftskammer Wien, Fachgruppe Unternehmensberatung, Buchhaltung und Informationstechnologie (UBIT)",
   /** Company profiles. Used in the footer and as sameAs in the structured data. */
   profiles: {
-    linkedin: "https://www.linkedin.com/company/145621324/",
+    linkedin: "https://www.linkedin.com/company/grounded-intelligence-eu/",
   },
   /** The founder's personal profiles. */
   links: {
-    linkedin: "https://www.linkedin.com/in/christoph-sp%C3%B6rk-a030a385/",
+    linkedin: "https://www.linkedin.com/in/christoph-sp%C3%B6rk/",
     github: "https://github.com/DarwinsBuddy",
   },
 } as const;

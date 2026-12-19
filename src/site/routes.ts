@@ -78,7 +78,7 @@ const text = {
     aboutDescription:
       "Founder of Grounded Intelligence. 20+ years in software architecture, engineering leadership, AI and computer vision.",
     contactTitle: "Contact",
-    contactDescription: `Send a message to ${company.name}. We reply within two working days.`,
+    contactDescription: `Send a message to ${company.name} about your project, team or idea.`,
     privacyTitle: "Privacy notice",
     privacyDescription: `How ${company.name} processes personal data on this website.`,
     imprintTitle: "Imprint",
@@ -94,7 +94,7 @@ const text = {
     aboutDescription:
       "Gründer von Grounded Intelligence. Über 20 Jahre in Softwarearchitektur, Engineering-Leadership, KI und Computer Vision.",
     contactTitle: "Kontakt",
-    contactDescription: `Schreiben Sie ${company.name}. Wir antworten innerhalb von zwei Werktagen.`,
+    contactDescription: `Schreiben Sie ${company.name} zu Ihrem Projekt, Ihrem Team oder Ihrer Idee.`,
     privacyTitle: "Datenschutzerklärung",
     privacyDescription: `Wie ${company.name} auf dieser Website personenbezogene Daten verarbeitet.`,
     imprintTitle: "Impressum",

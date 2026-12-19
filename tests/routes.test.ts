@@ -101,7 +101,7 @@ describe("routeMeta", () => {
     };
     expect(data.address.streetAddress).toBe("Klostermanngasse 9/H3");
     expect(data.address.postalCode).toBe("1230");
-    expect(data.sameAs).toContain("https://www.linkedin.com/company/145621324/");
+    expect(data.sameAs).toContain("https://www.linkedin.com/company/grounded-intelligence-eu/");
   });
 });
 

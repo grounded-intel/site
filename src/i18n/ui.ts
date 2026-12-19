@@ -65,7 +65,7 @@ const en = {
     founderLink: "Full profile and career",
     contactEyebrow: "Contact",
     contactTitle: "Tell us about your project.",
-    contactLead: "Send a short description. We reply within two working days.",
+    contactLead: "Send a short description, and we will get back to you.",
   },
   portraitAlt: (name: string) => `Portrait of ${name}`,
   about: {
@@ -84,7 +84,7 @@ const en = {
   contactPage: {
     eyebrow: "Contact",
     title: "Let's talk.",
-    lead: "A new platform, a stuck project, an AI idea or a team that needs a lead: send a short description. We reply within two working days.",
+    lead: "A new platform, a stuck project, an AI idea or a team that needs a lead: send a short description, and we will get back to you.",
   },
   details: {
     email: "E-mail",
@@ -117,7 +117,7 @@ const en = {
     failed: "The message was not sent. Please try again, or write to",
     sentEyebrow: "Message sent",
     thanks: (name: string) => `Thank you, ${name}.`,
-    receivedBefore: "We received your message and reply within two working days to",
+    receivedBefore: "We received your message and will reply to",
     receivedAfter: ".",
     another: "Send another message",
   },
@@ -219,7 +219,7 @@ const de: UiStrings = {
     founderLink: "Vollständiges Profil und Werdegang",
     contactEyebrow: "Kontakt",
     contactTitle: "Erzählen Sie uns von Ihrem Projekt.",
-    contactLead: "Schicken Sie uns eine kurze Beschreibung. Wir antworten innerhalb von zwei Werktagen.",
+    contactLead: "Schicken Sie uns eine kurze Beschreibung, und wir melden uns bei Ihnen.",
   },
   portraitAlt: (name: string) => `Porträt von ${name}`,
   about: {
@@ -238,7 +238,7 @@ const de: UiStrings = {
   contactPage: {
     eyebrow: "Kontakt",
     title: "Sprechen wir.",
-    lead: "Eine neue Plattform, ein festgefahrenes Projekt, eine KI-Idee oder ein Team, das Führung braucht: Schicken Sie uns eine kurze Beschreibung. Wir antworten innerhalb von zwei Werktagen.",
+    lead: "Eine neue Plattform, ein festgefahrenes Projekt, eine KI-Idee oder ein Team, das Führung braucht: Schicken Sie uns eine kurze Beschreibung, und wir melden uns bei Ihnen.",
   },
   details: {
     email: "E-Mail",
@@ -271,7 +271,7 @@ const de: UiStrings = {
     failed: "Die Nachricht wurde nicht gesendet. Bitte versuchen Sie es erneut oder schreiben Sie an",
     sentEyebrow: "Nachricht gesendet",
     thanks: (name: string) => `Danke, ${name}.`,
-    receivedBefore: "Wir haben Ihre Nachricht erhalten und antworten innerhalb von zwei Werktagen an",
+    receivedBefore: "Wir haben Ihre Nachricht erhalten und antworten Ihnen an",
     receivedAfter: ".",
     another: "Weitere Nachricht senden",
   },
