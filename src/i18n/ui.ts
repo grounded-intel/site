@@ -24,11 +24,39 @@ const en = {
     servicesTitle: "From strategy to production.",
     topics: "What we cover",
     technologies: "Technologies",
+    credentialsLabel: "Founder",
+    credentials: [
+      {
+        kicker: "Master of Science",
+        title: "Computer Science · Computational Intelligence",
+        school: "TU Wien",
+        tags: [
+          "Artificial intelligence",
+          "Machine learning",
+          "Mathematical logic",
+          "Proof theory",
+          "Complexity theory",
+          "Computability",
+        ],
+      },
+      {
+        kicker: "Bachelor of Science",
+        title: "Software & Information Engineering",
+        school: "TU Wien",
+        tags: ["Software engineering", "Algorithms", "Information systems"],
+      },
+      {
+        kicker: "20+ years of experience",
+        title: "Technical lead, architect and engineering lead",
+        school: "Startups, scale-ups and applied research · EU & US",
+        tags: ["System design", "Team leadership", "AI & computer vision", "Cloud platforms"],
+      },
+    ],
     factsLabel: "What we offer",
     facts: [
       {
-        value: "20+ years",
-        label: "of software engineering, architecture and team leadership, from startups to regulated markets",
+        value: "Research-grade",
+        label: "methods from AI research and theoretical computer science, applied to systems that run in production",
       },
       {
         value: "End to end",
@@ -175,11 +203,40 @@ const de: UiStrings = {
     servicesTitle: "Von der Strategie bis in die Produktion.",
     topics: "Was wir abdecken",
     technologies: "Technologien",
+    credentialsLabel: "Gründer",
+    credentials: [
+      {
+        kicker: "Master of Science",
+        title: "Informatik · Computational Intelligence",
+        school: "TU Wien",
+        tags: [
+          "Künstliche Intelligenz",
+          "Machine Learning",
+          "Mathematische Logik",
+          "Beweistheorie",
+          "Komplexitätstheorie",
+          "Berechenbarkeit",
+        ],
+      },
+      {
+        kicker: "Bachelor of Science",
+        title: "Software & Information Engineering",
+        school: "TU Wien",
+        tags: ["Software Engineering", "Algorithmen", "Informationssysteme"],
+      },
+      {
+        kicker: "Über 20 Jahre Erfahrung",
+        title: "Technical Lead, Architekt und Engineering Lead",
+        school: "Startups, Scale-ups und angewandte Forschung · EU & USA",
+        tags: ["Systemdesign", "Teamführung", "KI & Computer Vision", "Cloud-Plattformen"],
+      },
+    ],
     factsLabel: "Was wir bieten",
     facts: [
       {
-        value: "20+ Jahre",
-        label: "Softwareentwicklung, Architektur und Teamführung, vom Startup bis zum regulierten Markt",
+        value: "Fundiert",
+        label:
+          "Methoden aus der KI-Forschung und der theoretischen Informatik, angewandt auf Systeme im Produktivbetrieb",
       },
       {
         value: "Aus einer Hand",
@@ -190,7 +247,7 @@ const de: UiStrings = {
         label: "Agenten, Machine Learning und Computer Vision, gemessen, überwacht und sicher",
       },
       {
-        value: "Herstellerneutral",
+        value: "Hersteller\u00ADneutral",
         label: "AWS, Azure, GCP oder selbst gehostet: wir empfehlen, was zu Ihrem Team und Budget passt",
       },
     ],

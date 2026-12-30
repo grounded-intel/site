@@ -53,6 +53,23 @@ export class GiHome extends LitElement {
             ${h.facts.map((f) => html`<div class="figure"><dt>${f.label}</dt><dd>${f.value}</dd></div>`)}
           </dl>
         </div>
+        <div class="container credentials-wrap">
+          <p class="eyebrow credentials-label">${h.credentialsLabel} · ${founder.fullName}</p>
+          <ul class="credentials" aria-label=${`${h.credentialsLabel}: ${founder.fullName}`}>
+            ${h.credentials.map(
+              (c) => html`
+                <li class="credential">
+                  <p class="credential-kicker">${c.kicker}</p>
+                  <p class="credential-title">${c.title}</p>
+                  <p class="credential-school">${c.school}</p>
+                  <ul class="credential-tags">
+                    ${c.tags.map((tag) => html`<li>${tag}</li>`)}
+                  </ul>
+                </li>
+              `,
+            )}
+          </ul>
+        </div>
       </section>
 
       <gi-company-band></gi-company-band>

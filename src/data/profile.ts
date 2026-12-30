@@ -85,7 +85,10 @@ const en: Profile = {
     "With Grounded Intelligence I bring this experience to companies that want technology decisions with a solid base: grounded in facts, in operations and in people.",
   ],
   facts: [
-    { value: "MSc", label: "Computational Intelligence, TU Wien. BSc in Software & Information Engineering." },
+    {
+      value: "MSc",
+      label: "Computer Science · Computational Intelligence, TU Wien. BSc in Software & Information Engineering.",
+    },
     { value: "20+", label: "years in software engineering, architecture and team leadership" },
     { value: "EU & US", label: "international teams, clients and regulated markets" },
     {
@@ -274,10 +277,10 @@ const en: Profile = {
   ],
   education: [
     {
-      degree: "MSc Computational Intelligence",
+      degree: "MSc Computer Science · Computational Intelligence",
       school: "TU Wien",
       period: "2011 – 2015",
-      note: "Thesis: Algorithms for Quantified Cut-Introduction. Best Poster Award 2015.",
+      note: "Focus: artificial intelligence, machine learning, mathematical logic, proof theory, complexity theory and computability. Thesis: Algorithms for Quantified Cut-Introduction. Best Poster Award 2015.",
     },
     {
       degree: "BSc Software & Information Engineering",
@@ -303,7 +306,10 @@ const de: Profile = {
     "Mit Grounded Intelligence bringe ich diese Erfahrung zu Unternehmen, die Technologie-Entscheidungen auf einer soliden Basis treffen wollen: fundiert in Fakten, im Betrieb und bei den Menschen.",
   ],
   facts: [
-    { value: "MSc", label: "Computational Intelligence, TU Wien. BSc in Software & Information Engineering." },
+    {
+      value: "MSc",
+      label: "Informatik · Computational Intelligence, TU Wien. BSc in Software & Information Engineering.",
+    },
     { value: "20+", label: "Jahre in Softwareentwicklung, Architektur und Teamführung" },
     { value: "EU & USA", label: "internationale Teams, Kunden und regulierte Märkte" },
     {
@@ -496,10 +502,10 @@ const de: Profile = {
   ],
   education: [
     {
-      degree: "MSc Computational Intelligence",
+      degree: "MSc Informatik · Computational Intelligence",
       school: "TU Wien",
       period: "2011 – 2015",
-      note: "Masterarbeit: Algorithms for Quantified Cut-Introduction. Best Poster Award 2015.",
+      note: "Schwerpunkte: künstliche Intelligenz, Machine Learning, mathematische Logik, Beweistheorie, Komplexitätstheorie und Berechenbarkeit. Masterarbeit: Algorithms for Quantified Cut-Introduction. Best Poster Award 2015.",
     },
     {
       degree: "BSc Software & Information Engineering",
