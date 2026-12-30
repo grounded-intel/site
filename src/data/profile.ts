@@ -87,7 +87,7 @@ const en: Profile = {
   facts: [
     {
       value: "MSc",
-      label: "Computer Science · Computational Intelligence, TU Wien. BSc in Software & Information Engineering.",
+      label: "Computational Intelligence, TU Wien. BSc in Software & Information Engineering.",
     },
     { value: "20+", label: "years in software engineering, architecture and team leadership" },
     { value: "EU & US", label: "international teams, clients and regulated markets" },
@@ -277,7 +277,7 @@ const en: Profile = {
   ],
   education: [
     {
-      degree: "MSc Computer Science · Computational Intelligence",
+      degree: "MSc Computational Intelligence",
       school: "TU Wien",
       period: "2011 – 2015",
       note: "Focus: artificial intelligence, machine learning, mathematical logic, proof theory, complexity theory and computability. Thesis: Algorithms for Quantified Cut-Introduction. Best Poster Award 2015.",
@@ -308,7 +308,7 @@ const de: Profile = {
   facts: [
     {
       value: "MSc",
-      label: "Informatik · Computational Intelligence, TU Wien. BSc in Software & Information Engineering.",
+      label: "Computational Intelligence, TU Wien. BSc in Software & Information Engineering.",
     },
     { value: "20+", label: "Jahre in Softwareentwicklung, Architektur und Teamführung" },
     { value: "EU & USA", label: "internationale Teams, Kunden und regulierte Märkte" },
@@ -502,7 +502,7 @@ const de: Profile = {
   ],
   education: [
     {
-      degree: "MSc Informatik · Computational Intelligence",
+      degree: "MSc Computational Intelligence",
       school: "TU Wien",
       period: "2011 – 2015",
       note: "Schwerpunkte: künstliche Intelligenz, Machine Learning, mathematische Logik, Beweistheorie, Komplexitätstheorie und Berechenbarkeit. Masterarbeit: Algorithms for Quantified Cut-Introduction. Best Poster Award 2015.",

@@ -28,7 +28,7 @@ const en = {
     credentials: [
       {
         kicker: "Master of Science",
-        title: "Computer Science · Computational Intelligence",
+        title: "Computational Intelligence",
         school: "TU Wien",
         tags: [
           "Artificial intelligence",
@@ -207,7 +207,7 @@ const de: UiStrings = {
     credentials: [
       {
         kicker: "Master of Science",
-        title: "Informatik · Computational Intelligence",
+        title: "Computational Intelligence",
         school: "TU Wien",
         tags: [
           "Künstliche Intelligenz",
